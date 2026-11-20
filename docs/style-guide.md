@@ -2,7 +2,7 @@
 
 **Status:** Draft v0.2 · September 24, 2026 · Owner: Sterling Koch
 
-This is the style guide for every Talos product interface and the documentation site. It carries the values, the rules for using them, and the enforcement. If you are making a UI suggestion (including with an AI tool), point it at this document and the token package rather than at a screenshot of an existing product.
+This is the style guide for every Talos product interface and the documentation site. It carries the values, the rules for using them, and the enforcement. If you are making a UI suggestion (including with an AI tool), point it at this document and the token package rather than at a screenshot of an existing product. A tool that can't read this repository can take `dist/DESIGN.md`, the same system in one file.
 
 The values are a faithful implementation of the Sidero brand visual guide, as first realised in a reference skin that predates this package. Where this guide departs from that reference, it says so and says why.
 

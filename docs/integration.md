@@ -15,6 +15,7 @@ How each stack takes the token package. The rules are in [`style-guide.md`](styl
 | `dist/fonts.css` | Any web product with a bundler | `@import`s of the two typefaces from their Fontsource packages |
 | `dist/mintlify.css` | The documentation site | Tokens, Mintlify's own theme variables re-pointed at them, `@font-face` rules at `/fonts/`, and the site's existing CSS with the colours tokenised |
 | `dist/tokens.json` | Figma, docs, tooling | Resolved values with references and descriptions preserved |
+| `dist/DESIGN.md` | AI design and coding tools that can't read this repository | The tokens in the DESIGN.md format, with the rules from the guides as prose |
 
 ## Getting the files
 
@@ -120,6 +121,14 @@ Variable weight, so one file per subset covers every weight on the scale. Latin,
 
 `dist/tokens.css` and `dist/type.css` work regardless of framework. Import them, serve the fonts, and use the `--talos-*` custom properties and `talos-type-*` classes directly.
 
+## AI design and prototyping tools
+
+An agent working in this repository, or in a product that installs the package, reads `AGENTS.md` and the guides. A tool that can see neither (a prototyping tool, a design generator, an agent in a repository that hasn't adopted the system yet) gets `dist/DESIGN.md` instead. It follows the [DESIGN.md format](https://github.com/google-labs-code/design.md): the colour roles for every theme, the type roles, spacing and radii as YAML, then the rules from the style guide, the type role guide, the iconography guide and the README as prose, with links back to the full versions.
+
+Give the tool the file, or copy it to the root of the repository the tool works in. Like `mintlify.css`, a copy is replaced wholesale on a version bump and never edited by hand.
+
+The file describes the system; it doesn't enforce it. Output from a tool that read it still goes through the lint and `talos-audit` like any other code, and the audit is what says whether the tool listened.
+
 ## Choosing a theme
 
 The behaviour is in the [style guide](style-guide.md#choosing-a-theme). These are the parts every product implements the same way.
@@ -221,7 +230,7 @@ tokens/         Source of truth. DTCG (W3C Design Tokens) JSON, hand-edited.
   semantic.dark.json  Role definitions, dark theme (the default).
   semantic.light.json Role definitions, light theme.
   type-roles.json     Type roles: what a piece of text is, resolved onto the scale.
-build/          Compiler and the contrast audit.
+build/          Compiler, the DESIGN.md generator, and the contrast audit.
 dist/           Generated. Committed so consumers can use a file without building.
 lint/           ESLint rules and a stylelint config, shipped with the package.
 audit/          The rendered-page audit, run in a browser.
@@ -237,7 +246,7 @@ npm install        Once, before anything else. The build reads the font packages
 npm run build      Compile tokens/ into dist/
 npm run contrast   WCAG audit over every semantic pair; exits non-zero on a failure
 npm run check      Both
-npm test           Lint rule and audit tests.
+npm test           Lint rule, audit and DESIGN.md tests.
 ```
 
 The build uses no build tooling, but it does read two packages: `@fontsource-variable/inter` and `@fontsource-variable/jetbrains-mono`, whose `@font-face` rules the Mintlify build re-points at `/fonts/`. Without `npm install` it fails to resolve them. The tests need tooling (ESLint, the Vue parser and Playwright, all dev dependencies), which is why they sit outside `npm run check`. The source is valid DTCG, so Style Dictionary can replace the compiler later without touching the tokens, but publishing a token package should not depend on a toolchain being healthy first.

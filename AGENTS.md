@@ -42,7 +42,7 @@ A minor release (0.5 to 0.6) can change what a component is supposed to look lik
 ### What not to do
 
 - **Don't invent a value.** A size off the scale, a spacing off the menu, or a colour outside the roles is a design question. Leave the closest token in place and raise it.
-- **Don't edit tokens to make a product pass.** Changes to this repository go through its own review (below), never through a product migration.
+- **Don't edit tokens to make a product pass.** Changes to this repository go through its own review ([Changing the system](#changing-the-system)), never through a product migration.
 - **Don't reach for primitives.** `--talos-red-5` and the other ramp steps exist so roles can reference them. Application code uses roles.
 - **Don't re-decide a product's open questions.** If the product owner lists something as implemented as previewed and still open, implement it as previewed.
 - **Don't restructure layouts.** This system covers colour, type and spacing. Moving elements, changing navigation or reworking a page is a separate conversation.

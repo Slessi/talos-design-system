@@ -13,6 +13,7 @@ Act on:
 Arrives by itself:
 
 - **`talos-audit` checks state glyph size.** A state glyph in a chip or beside its word is 12px, as the iconography guide has said since the glyphs replaced the dot; the audit now reports one that isn't, with the words it sits beside. A glyph is recognised by its `status-*-default` colour. A glyph standing alone isn't checked, nor one of 20px or more (a callout or banner) or 8px or less (the dot), nor whether a glyph is solid or the right shape. It runs with the role checks, so a page that passed before can report findings now. Integration guide, Verifying a page.
+- **`dist/DESIGN.md`**, the system in the [DESIGN.md format](https://github.com/google-labs-code/design.md) for AI design and coding tools that can't read this repository: every theme's colour roles, the type roles, spacing and radii as tokens, and the rules from the guides as prose. Generated from `tokens/` and the guides on every build, and checked by the format's own linter in `npm test`. Exported as `@siderolabs/talos-design-system/DESIGN.md`. Integration guide, AI design and prototyping tools.
 
 ## 0.10.0
 

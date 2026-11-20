@@ -16,6 +16,8 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { buildDesignMd } from './design-md.mjs'
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const PREFIX = '--talos-'
 const require = createRequire(import.meta.url)
@@ -770,6 +772,16 @@ const artifacts = {
   'type.css': buildTypeCss(),
   'mintlify.css': buildMintlify(),
   'tokens.json': buildJson() + '\n',
+  'DESIGN.md': buildDesignMd(ROOT, {
+    primitives,
+    dark,
+    light,
+    dim,
+    roles,
+    extras: roleExtras,
+    resolveIn: (theme, value) =>
+      resolve(value, { primitive: primitives, dark: darkLookup, light: lightLookup, dim: dimLookup }[theme]),
+  }),
 }
 
 for (const [name, contents] of Object.entries(artifacts)) {

@@ -8,7 +8,7 @@ The values are a faithful implementation of the Sidero brand visual guide, as fi
 
 ## What this covers and what it does not
 
-It covers tokens (colour, spacing, type, radius, elevation), the rules for choosing among them, and the lint that enforces them. It also covers navigation grammar, because that is where the products have drifted furthest apart.
+It covers tokens (colour, spacing, type, radius, elevation), the rules for choosing among them, and the lint that enforces them. It also covers navigation grammar, because that is where the products have drifted furthest apart, and [interface copy](#interface-copy), because words drift the same way and no lint sees them.
 
 It does not cover components. The consumers span Vue with Tailwind and React with Bootstrap, and a shared component library would mean rewriting one of them. Consistency at the component level comes from the anatomy notes here, implemented natively in each product.
 
@@ -354,6 +354,84 @@ When a noun appears in both navs, it is the same noun at two scopes: the rail it
 **Tab budget: ten.** Past ten, group them. Fifteen ungrouped tabs is a second navigation system with no hierarchy, and it wraps to two rows at 1024px. Group by concern (Protection holding snapshots and backups, Observability holding metrics and alerts and events and logs) or move to a two-level detail layout.
 
 **Names mean one thing.** "Cluster" currently means a cabinet of hosts and a Kubernetes cluster in the same rail. Qualify both rather than neither.
+
+## Interface copy
+
+The products have drifted in their words as far as in their colours. Omni and Talos Director write some buttons in title case and others in sentence case, sometimes on the same page. Omni's cluster overview formats memory in binary units and storage in decimal ones side by side, and its audit log writes dates day first while the overview writes them year first. None of that is visible to the lint, so the rules here are phrased as tests a reviewer can apply to a string.
+
+This section covers what the interface says: titles, labels, buttons, messages and the formatting of values. Documentation prose follows the [documentation style guide](https://github.com/siderolabs/docs/blob/main/contributing-guides/style-guide.md), which already quotes interface labels in sentence case. The words for states are separate open work, noted under [What colour means](#what-colour-means).
+
+### Tone
+
+An operator reads these screens while something is wrong. Write plainly and specifically, and say the same thing the same way every time. No exclamation marks, no apologies, no "Oops", and no "successfully": "Bootstrap manifests updated" says everything "Bootstrap manifests updated successfully" does.
+
+### Capitalisation
+
+**Sentence case for everything the interface says.** Page and section titles, buttons, tabs, nav items, menu items, column headers, form labels and toasts capitalise the first word and proper nouns, and nothing else: "Create cluster", "Download installation media", "Machine user labels".
+
+Two reasons, both particular to infrastructure. The vocabulary is full of names with their own casing (etcd, talosctl, kubectl, KubeSpan, iSCSI), and title case forces them into shapes that are wrong: Omni has a button reading "Trigger Manual Etcd Backup". And title case needs a decision for every short word, which is how Omni came to have both "Failed to Update" and "Failed To Update". Sentence case has one rule.
+
+- **Proper nouns keep their casing.** Products as published (Talos Linux, Omni, Talos Director, Image Factory), upstream projects as they write themselves (Kubernetes, etcd, Helm, KubeSpan), and acronyms in capitals (ID, API, VM, CIDR, CVE, SBOM). "ID", never "Id".
+- **A resource kind is a common noun in a sentence** ("3 deployments", "the machine config"). It keeps its API casing only when it names the kind itself, in the mono face: `MachineConfig`, `VirtualMachineConfig`.
+- **Uppercase labels are written in sentence case.** The `overline` roles uppercase their text with a transform, so the source string stays "Control plane" and a screen reader or a copy and paste gets ordinary words.
+
+### Names for things
+
+[Names mean one thing](#navigation-grammar) applies to every word, not only to nav items. Where two words are both in use, each keeps its own meaning and they are never swapped for variety. Omni's pair is the model: a machine is the computer Omni manages, physical or virtual, and a node is that machine in its role in a Kubernetes cluster. A page that uses both is talking about two different things.
+
+Codenames, repository names and internal project names never reach the interface.
+
+An interface label is also documentation. The docs quote it in bold so a reader can find the button, so renaming a label is a docs change in the same release.
+
+### Actions
+
+**A button is a verb, with its object when the page doesn't already make it obvious.** "Create cluster", "Revoke key", "Copy schematic ID". Never "OK", "Submit" or "Yes", which send the reader back to reread the question.
+
+Each verb means the same thing in every product:
+
+| Verb | Means | Example |
+| --- | --- | --- |
+| Create | Makes a new object | Create cluster |
+| Add | Puts an existing thing into a group or list | Add machines |
+| Remove | Detaches something without destroying it | Remove machine, from a cluster |
+| Delete | Removes a record or setting for good | Delete service account |
+| Destroy | Tears down something that runs, and releases what it ran on | Destroy cluster |
+| Revoke | Ends a credential's validity | Revoke key |
+| Edit | Opens an object's settings for change | Edit config patch |
+| Save | Commits changes made on the page | Save |
+| Shut down, Reboot, Power on | Change a machine's power state | Shut down |
+| Start, Stop | Change whether a workload runs | Start VM |
+
+"Shut down" is the verb and "shutdown" the noun, so the button reads "Shut down".
+
+**A confirmation names the object and the consequence.** The title is the question with the object in it ("Destroy cluster prod-eu-1?"). The body says what will happen and what can't be undone. The confirming button repeats the verb ("Destroy cluster"), never "Yes" or "Confirm", and the other button is "Cancel". A destructive button's colour is in [What colour means](#what-colour-means).
+
+### Messages
+
+**Success is past tense and names what changed.** "Cluster prod-eu-1 created", "Key revoked". Name the object whenever the reader might have more than one in flight.
+
+**An error says what failed, then shows why.** The title is the failed action in the reader's terms, starting "Failed to": "Failed to scale cluster prod-eu-1". The underlying error follows verbatim as the detail, selectable and copyable, because operators paste it into tickets and search for it. Never drop the raw error, and never make it the only text. Where the product knows the next step, say it or link to it. Where it doesn't, don't guess.
+
+**Inline warnings and errors are neutral text led by a glyph.** The colour goes on the glyph, not the sentence ([Iconography](iconography.md#where-the-glyph-goes)).
+
+### Empty, loading and unknown
+
+These look alike on screen and mean different things, so the copy keeps them apart.
+
+- **Empty** says what would be here and how to add the first one: a button if the product can do it, or the command if it lives in `talosctl` or `omnictl`, in the mono face and copyable. A list that is empty because of a filter says so ("No machines match these filters") and offers to clear them, rather than repeating the first-run message.
+- **Loading** shows the skeleton on `surface-inert` and no copy. An empty-state message that flashes while data loads tells the reader, briefly and wrongly, that they have nothing.
+- **Unknown** is not zero. A count or list the product couldn't fetch takes the unknown glyph and says what couldn't be reached, never "0" or "None".
+
+### Numbers, units and time
+
+- **Binary units for memory and disk**, written KiB, MiB, GiB and TiB, because that is what Talos reports and what Kubernetes requests and limits use. One unit system per product, never both on one page.
+- **Bits for network rates** (Mb/s, Gb/s), because that is how links are rated.
+- **A space between a number and its unit**: "16 GiB", "250 ms". Percent takes none: "40%".
+- **Thousands are grouped** in the reader's locale (`Intl.NumberFormat`), so a count of cores reads at a glance.
+- **Relative time for recency**, written out: "3 minutes ago", "2 days ago". The exact time goes in its tooltip.
+- **Absolute time wherever someone will correlate it** with logs or another system: detail pages, audit logs, event lists. Year first, 24-hour, in UTC by default and marked as UTC: "2026-11-20 22:36:12 UTC". A product can offer local time as a display setting; a local time then carries its offset ("2026-11-20 15:36:12 −07:00"), never a zone abbreviation, since CST is US Central to one reader and China to another. Day-first and month-first dates mean different days to different readers, since 05/11 is May or November depending on who reads it.
+- **Durations take the two largest units**: "25 min", "1 h 20 min", as in a state that has run past its limit ([Iconography](iconography.md#state-glyphs)).
+- **Versions are written as the project tags them** (`v1.15.0`), in the mono face like any identifier.
 
 ## The documentation site
 

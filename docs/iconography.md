@@ -10,7 +10,7 @@ The shapes are specified, not the files. A product draws them from whatever icon
 2. **A state has a shape as well as a colour, and the word stays.** Red and green are the pair most often confused, and they are the pair status leans on hardest. The glyph makes the state readable without its colour and the word makes it readable without the glyph (WCAG 1.4.1). The test: in greyscale, every state on the page still reads.
 3. **The glyph names the kind of state, not its colour.** Colour and glyph usually agree, but a colour can cover more than one kind. In progress, off and unknown are all info, so the glyph is what tells them apart.
 4. **A glyph beside its word is hidden from assistive technology** (`aria-hidden`), because the word already says it. A glyph with no word needs an accessible name, and a tooltip alone is not one.
-5. **State glyphs don't move.** A column of spinning icons is noise, and motion has to respect `prefers-reduced-motion` anyway. A spinner is for the one thing the reader has just asked for and is waiting on.
+5. **Only the in-progress arrows move, and only while something is doing the work** ([Working and waiting](#working-and-waiting)). Motion is the loudest thing on a page, so it is kept for the one thing it can say: something is acting right now. A loading spinner is not a state glyph, and it is never the arrows: it is for content the reader has just asked for, such as a download.
 
 ## State glyphs
 
@@ -21,17 +21,23 @@ Six kinds. The set is closed: a new state takes the glyph of the kind it belongs
 | Succeeded | Done, healthy, ready, applied, true | Circle with a tick | `CheckCircleIcon` | success |
 | Failed | Failed, error, not ready, revoked, false | Circle with a cross | `XCircleIcon` | danger |
 | Needs attention | Still working, but degraded or at risk, and someone should look | Triangle with an exclamation mark | `ExclamationTriangleIcon` | warning |
-| In progress | Changing and expected to settle: booting, scaling, pending, deleting | Two arrows in a circle | `ArrowPathIcon` | info |
+| In progress | Changing and expected to settle: booting, scaling, upgrading, destroying, pending | Two arrows in a circle, turning while working ([below](#working-and-waiting)) | `ArrowPathIcon` | info |
 | Off | Deliberately inactive: off, disabled, powered off, finished, expired | Circle with a bar | `MinusCircleIcon` | info |
 | Unknown | The product can't tell: an unreachable source, a machine not yet connected | Circle with a question mark | `QuestionMarkCircleIcon` | info |
 
 Five of the six are circles, told apart by the mark inside. The triangle is the exception on purpose, so the state that wants a look stands out in a column of circles.
 
+A value can take a state glyph when it is a verdict. True and false in a health column are succeeded and failed, drawn in the neutral colour if the product doesn't want them to read as alarms. The shape still says which is which.
+
 **In progress is info.** Colour says whether someone should look, and a change that is going as expected doesn't need anyone. A rolling upgrade that turned every row amber would teach the reader to ignore amber, so the arrows carry the change and the colour stays quiet. This holds whichever way the change is headed: booting and destroying are both info.
 
 A change earns amber when it runs past its limit or puts something at risk while it runs, such as an array rebuilding with reduced redundancy. Either way someone should look, so it becomes needs attention: the triangle in warning, keeping its word with how long it has run or how far it has got ("Rebooting, 25 min", "Rebuilding, 40%"). Amber always comes with the triangle. The product sets the limit for each state and shows it in the tooltip ("Reboots usually finish within 10 minutes"). Limits differ between states and between products because the work does, but the treatment is the same everywhere.
 
-A value can take a state glyph when it is a verdict. True and false in a health column are succeeded and failed, drawn in the neutral colour if the product doesn't want them to read as alarms. The shape still says which is which.
+### Working and waiting
+
+In progress is one kind with one shape, drawn two ways. Turning arrows say something is acting right now, so the arrows turn steadily, once a second, while something is doing the work: upgrading, pulling an image, rebooting, destroying. A state waiting its turn (pending, queued, waiting on an earlier step) keeps them still, so a long queue doesn't become a column of spinners and the motion keeps meaning something. If the product can't tell whether anything is acting, the arrows stay still. A change that runs past its limit takes the triangle, which never moves, so it stops turning.
+
+Whether the arrows turn depends on the state, not on where the glyph sits: a working state turns its arrows in a chip, beside a label and on a count's label alike. Under `prefers-reduced-motion` nothing turns, and the word says the state.
 
 ## Where the glyph goes
 

@@ -355,6 +355,8 @@ When a noun appears in both navs, it is the same noun at two scopes: the rail it
 
 **Names mean one thing.** "Cluster" currently means a cabinet of hosts and a Kubernetes cluster in the same rail. Qualify both rather than neither.
 
+**A wizard's footer holds still.** Back sits at the left edge and the forward button at the right, each in its own slot, so neither moves when the other appears or changes its label. On narrow screens the stepper can stack above the buttons, but the buttons stay one full-width row with a slot at each end. Between steps the forward button stays where it is and is disabled while the next step loads. When the last page is the result, such as a schematic and its downloads, the right slot is empty and focus moves to the page heading. When the reader still has something to do there, the slot holds that action, named by [its verb](#actions).
+
 ## Interface copy
 
 The products have drifted in their words as far as in their colours. Omni and Talos Director write some buttons in title case and others in sentence case, sometimes on the same page. Omni's cluster overview formats memory in binary units and storage in decimal ones side by side, and its audit log writes dates day first while the overview writes them year first. None of that is visible to the lint, so the rules here are phrased as tests a reviewer can apply to a string.
@@ -406,6 +408,8 @@ Each verb means the same thing in every product:
 
 **A confirmation names the object and the consequence.** The title is the question with the object in it ("Destroy cluster prod-eu-1?"). The body says what will happen and what can't be undone. The confirming button repeats the verb ("Destroy cluster"), never "Yes" or "Confirm", and the other button is "Cancel". A destructive button's colour is in [What colour means](#what-colour-means).
 
+**A wizard's forward button is "Next" until a step does something.** A step that only collects input moves on with "Next". A step that acts takes the verb for what it does ("Save", "Run pre-check", "Start remediation"), never "Done" or "Finished". Where the button sits is in [Navigation grammar](#navigation-grammar).
+
 ### Messages
 
 **Success is past tense and names what changed.** "Cluster prod-eu-1 created", "Key revoked". Name the object whenever the reader might have more than one in flight.
@@ -419,7 +423,7 @@ Each verb means the same thing in every product:
 These look alike on screen and mean different things, so the copy keeps them apart.
 
 - **Empty** says what would be here and how to add the first one: a button if the product can do it, or the command if it lives in `talosctl` or `omnictl`, in the mono face and copyable. A list that is empty because of a filter says so ("No machines match these filters") and offers to clear them, rather than repeating the first-run message.
-- **Loading** shows the skeleton on `surface-inert` and no copy. An empty-state message that flashes while data loads tells the reader, briefly and wrongly, that they have nothing.
+- **Loading** shows the skeleton on `surface-inert` and no copy. An empty-state message that flashes while data loads tells the reader, briefly and wrongly, that they have nothing. An action the reader started keeps its button in place, disabled, with a short line beside it saying what is happening ("Creating schematic").
 - **Unknown** is not zero. A count or list the product couldn't fetch takes the unknown glyph and says what couldn't be reached, never "0" or "None".
 
 ### Numbers, units and time

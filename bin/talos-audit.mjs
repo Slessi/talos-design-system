@@ -34,6 +34,7 @@ const LABELS = {
   color: 'Colours that match no role in the active theme',
   'status-control': 'Status chips that are buttons or links (a status is never a button)',
   'accent-in-table': 'Accent text standing alone in a table cell (links in tables keep their text colour)',
+  'glyph-size': 'State glyphs off 12px in a chip or beside their word',
 }
 
 function fail(message) {

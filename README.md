@@ -39,7 +39,7 @@ A product that finds it needs a value the system does not have has found a token
 - **Typefaces**: Inter and JetBrains Mono, as dependencies on their Fontsource packages, so a self-hosted or air-gapped install serves them itself and never reaches for a CDN.
 - **Migration**: `talos-migrate-spacing`, which renames Tailwind spacing utilities that are already on a step and lists the ones that are not.
 - **Lint**: ESLint rules (`no-raw-color`, `no-raw-font-size`, `no-off-menu-spacing`, `no-primitive-token`) and a stylelint config.
-- **Audit**: `talos-audit`, a Playwright runner that checks a rendered page against the scale, the menu, the typeface stacks and the active theme's roles, and flags status chips used as buttons and accent links standing alone in tables.
+- **Audit**: `talos-audit`, a Playwright runner that checks a rendered page against the scale, the menu, the typeface stacks and the active theme's roles, and flags status chips used as buttons, accent links standing alone in tables, and state glyphs off their 12px size.
 - **Docs**: the style guide, the type roles, the iconography guide, the integration guide, and the rendered preview.
 
 ## Versioning

@@ -14,6 +14,7 @@ export type AuditCheck =
   | 'color'
   | 'status-control'
   | 'accent-in-table'
+  | 'glyph-size'
 
 export interface ScaleStep {
   step: string
@@ -37,6 +38,8 @@ export interface AuditConfig {
   stacks: { sans: string[], mono: string[] }
   colorRoles: string[]
   statusStates: string[]
+  /** A state glyph's size in a chip or beside its word, in px. */
+  glyph: number
   samples: number
   /** Limits the run to these groups. */
   checks?: AuditCheckGroup[]

@@ -9,6 +9,9 @@
     --talos-surface-page: #F2EDE8; --talos-content-default: #3A3A38; --talos-accent-text: #D41A3B;
     --talos-status-warning-subtle: #FEEED9; --talos-status-warning-text: #8A6419;
     --talos-status-success-subtle: #E6F0E7; --talos-status-success-text: #1C7A3D;
+    --talos-status-success-default: #0A9D49; --talos-status-warning-default: #B87C06;
+    --talos-status-danger-default: #F14F47; --talos-status-danger-subtle: #FFECEA; --talos-status-danger-text: #CC272E;
+    --talos-status-info-subtle: #E6E1DC; --talos-surface-card: #FFFFFF;
   }
   body { margin: 0; padding: 24px; font-family: Arial, sans-serif; font-size: 14px; color: #3A3A38; background: #F2EDE8; }
   .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; }
@@ -21,6 +24,18 @@
   .success { background: var(--talos-status-success-subtle); color: var(--talos-status-success-text); }
   a { color: var(--talos-accent-text); }
   a.card { display: block; color: inherit; }
+  svg { fill: currentColor; }
+  .line { display: flex; align-items: center; gap: 4px; }
+  .line.chip { display: inline-flex; }
+  .ok { color: var(--talos-status-success-default); }
+  .attention { color: var(--talos-status-warning-default); }
+  .failed { color: var(--talos-status-danger-default); }
+  .neutral { color: var(--talos-content-default); }
+  .apart { display: flex; justify-content: space-between; width: 400px; }
+  .callout { display: flex; gap: 8px; padding: 16px; background: var(--talos-status-danger-subtle); }
+  .callout.card { background: var(--talos-surface-card); }
+  .callout.titled { color: var(--talos-status-danger-text); }
+  .hover { padding: 16px; background: var(--talos-status-info-subtle); }
 </style>
 </head>
 <body>
@@ -45,5 +60,19 @@
   </table>
   <p style="margin: 0">See the <a href="#guide">guide</a>.</p>
   <a href="#queue">Open queue</a>
+
+  <span class="chip success line"><svg class="ok" width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="6" fill="currentColor"/></svg>Running</span>
+  <span class="chip success line"><svg class="ok" width="12" height="12" viewBox="0 0 12 12" style="transform: rotate(45deg)"><rect width="12" height="12" fill="currentColor"/></svg>Upgrading</span>
+  <span class="chip warning line"><svg class="attention" width="16" height="16" viewBox="0 0 16 16"><path d="M8 1 15 15H1z" fill="currentColor"/></svg>Degraded</span>
+  <div class="line"><svg class="failed" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/></svg><span>Configuration error</span></div>
+  <div class="line"><svg class="failed" width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="6" fill="currentColor"/></svg><span>Provision failed</span></div>
+  <div class="apart"><span>prod-east</span><svg class="failed" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/></svg></div>
+  <div class="callout"><svg class="failed" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="currentColor"/></svg><span>Cluster unreachable</span></div>
+  <div class="callout card"><svg class="failed" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="currentColor"/></svg><span>Upgrade failed</span></div>
+  <div class="callout titled"><svg class="failed" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="currentColor"/></svg><span>Etcd quorum lost</span></div>
+  <div class="line"><svg width="16" height="16" viewBox="0 0 16 16" style="fill: var(--talos-status-danger-default)"><circle cx="8" cy="8" r="8"/></svg><span>Disk failed</span></div>
+  <div class="line hover"><svg class="failed" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/></svg><span>Hover row</span></div>
+  <div class="line"><svg class="ok" width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="currentColor"/></svg><span>Legend</span></div>
+  <div class="line"><svg class="neutral" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/></svg><span>Pending Config Update</span></div>
 </body>
 </html>

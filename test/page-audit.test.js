@@ -71,6 +71,12 @@ describe('page audit', { skip: !playwright && 'Playwright is not installed' }, (
     assert.deepEqual(chips.flatMap((f) => f.samples.map((s) => s.text)).sort(), ['10 behind dev', 'Ready'])
   })
 
+  it('flags a state glyph off 12px in a chip or beside its word, not alone, leading a callout, a dot or neutral', () => {
+    const glyphs = report.findings.filter((f) => f.check === 'glyph-size')
+    assert.deepEqual(glyphs.map((f) => [f.value, f.count]), [['16px', 4]])
+    assert.deepEqual(glyphs[0].samples.map((s) => s.text).sort(), ['beside: Configuration error', 'beside: Disk failed', 'chip: Degraded'])
+  })
+
   it('flags accent text alone in a table cell, not in a sentence or outside a table', () => {
     const accent = report.findings.filter((f) => f.check === 'accent-in-table')
     assert.equal(accent.length, 1)

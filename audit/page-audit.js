@@ -3,9 +3,10 @@
 // Audits a rendered page against the token set: type below the floor or off
 // the scale, spacing off the menu, typefaces that are not ours or not served
 // by the page, fonts fetched from another origin, colours that match no role
-// in the active theme, and two role misuses that are visible in the render: a
-// status chip that is itself a button or link, and accent text standing alone
-// in a table cell.
+// in the active theme, and three role misuses that are visible in the render:
+// a status chip that is itself a button or link, accent text standing alone
+// in a table cell, and a state glyph off its 12px size in a chip or beside
+// its word.
 //
 // The lint rules read source; this reads what the browser actually computed,
 // which is the only way to see a Bootstrap default, a chart library's 8px
@@ -51,6 +52,8 @@ export function configFromTokens(tokens, { samples = 3 } = {}) {
     statusStates: Object.keys(semantic)
       .map((name) => name.match(/^status-([a-z]+)-subtle$/)?.[1])
       .filter(Boolean),
+    // docs/iconography.md, "Where the glyph goes". Not a token: no CSS reads it.
+    glyph: 12,
     samples,
   }
 }
@@ -76,7 +79,7 @@ export function auditPage(config) {
 
   const groups = new Map()
   const sampled = new Map()
-  const record = (check, value, el, detail = {}) => {
+  const record = (check, value, el, { words, ...detail } = {}) => {
     const key = `${check}\u0000${value}`
     if (!groups.has(key)) {
       groups.set(key, { check, value, count: 0, samples: [], ...detail, properties: {} })
@@ -91,7 +94,7 @@ export function auditPage(config) {
     const seen = sampled.get(key)
     if (el && !seen.has(el) && group.samples.length < config.samples) {
       seen.add(el)
-      group.samples.push({ selector: selectorPath(el), text: sample(el) })
+      group.samples.push({ selector: selectorPath(el), text: words ?? sample(el) })
     }
   }
 
@@ -164,11 +167,22 @@ export function auditPage(config) {
   // under the same state's -text. Either colour alone appears elsewhere.
   const chipPairs = new Map()
   const accentText = themed && checks.has('roles') ? roleKey('accent-text') : null
+  // A state glyph is recognised by its colour, the state's -default.
+  const glyphColours = new Map()
   if (themed && checks.has('roles')) {
     for (const state of config.statusStates ?? []) {
       const background = roleKey(`status-${state}-subtle`)
       const text = roleKey(`status-${state}-text`)
+      const glyph = roleKey(`status-${state}-default`)
       if (background && text) chipPairs.set(`${background}\u0000${text}`, state)
+      if (glyph) glyphColours.set(glyph, state)
+    }
+    const shared = (config.statusStates ?? []).filter((state) => {
+      const glyph = roleKey(`status-${state}-default`)
+      return glyph && glyph === roleKey(`status-${state}-text`)
+    })
+    if (shared.length) {
+      notes.push(`In this theme status -default and -text are one colour (${shared.join(', ')}), so an icon drawn in a status -text is checked as a state glyph.`)
     }
   }
 
@@ -201,6 +215,42 @@ export function auditPage(config) {
 
       return node.nodeType === Node.ELEMENT_NODE && inline(node) && node.textContent.trim() !== ''
     })
+  }
+
+  // A state glyph is 12px in a chip and beside its word. Standing alone, or
+  // leading a callout, it takes the size of its place, so neither is checked.
+  // A callout can't be told by its colours (-surface is the card on dark and
+  // the chip's -subtle on light), so its size marks it: 20px and up leads a
+  // callout or banner. 8px and down is the dot, a marker rather than a glyph.
+  const DOT_MAX = 8
+  const CALLOUT_MIN = 20
+  const NEAR = config.spacing.find(({ step }) => step === 'snug')?.px ?? 12
+  function glyphPlace(svg, box, size) {
+    if (size >= CALLOUT_MIN) return null
+
+    for (let node = svg.parentElement, depth = 0; node && node !== doc.body && depth < 4; node = node.parentElement, depth += 1) {
+      const ns = win.getComputedStyle(node)
+      if (ns.display === 'contents' || !chipPairs.has(`${colourKey(ns.backgroundColor)}\u0000${colourKey(ns.color)}`)) continue
+      return { place: 'chip', words: sample(node) }
+    }
+
+    // Beside its word: visible text on the same line, within a snug gap of
+    // the glyph on either side. Words further along the row belong to
+    // another cell.
+    const middle = box.top + box.height / 2
+    const range = doc.createRange()
+    for (let node = svg.parentElement, depth = 0; node && node !== doc.body && depth < 3; node = node.parentElement, depth += 1) {
+      const walker = doc.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        if (!text.textContent.trim() || text.parentElement.closest('svg')) continue
+        range.selectNodeContents(text)
+        const r = range.getBoundingClientRect()
+        if (r.width <= 1 || r.height <= 1 || middle < r.top - 2 || middle > r.bottom + 2) continue
+        if (Math.max(r.left - box.right, box.left - r.right) <= NEAR) return { place: 'label', words: sample(text.parentElement) }
+      }
+    }
+
+    return null
   }
 
   // A family is ours only when the page serves it. A copy installed on the
@@ -313,6 +363,19 @@ export function auditPage(config) {
     if (accentText && text && colourKey(cs.color) === accentText) {
       const cell = el.closest(CELL)
       if (cell && standsAlone(el, cell)) record('accent-in-table', 'accent-text', el)
+    }
+
+    // The colour can come through currentColor or be set on fill or stroke.
+    if (glyphColours.size && el instanceof SVGSVGElement && [cs.color, cs.fill, cs.stroke].some((value) => glyphColours.has(colourKey(value)))) {
+      // The layout size, not the box: turning arrows widen their box as they rotate.
+      const size = Math.max(...['width', 'height'].map((side) => parseFloat(cs[side]) || box[side]))
+      const where = Math.abs(size - config.glyph) > 0.5 && size > DOT_MAX && glyphPlace(el, box, size)
+      if (where) {
+        record('glyph-size', `${round(size)}px`, el, {
+          note: `a state glyph in a chip or beside its word is ${config.glyph}px`,
+          words: `${where.place === 'chip' ? 'chip' : 'beside'}: ${where.words}`,
+        })
+      }
     }
   }
 

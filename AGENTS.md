@@ -45,7 +45,7 @@ A minor release (0.5 to 0.6) can change what a component is supposed to look lik
 - **Don't edit tokens to make a product pass.** Changes to this repository go through its own review ([Changing the system](#changing-the-system)), never through a product migration.
 - **Don't reach for primitives.** `--talos-red-5` and the other ramp steps exist so roles can reference them. Application code uses roles.
 - **Don't re-decide a product's open questions.** If the product owner lists something as implemented as previewed and still open, implement it as previewed.
-- **Don't restructure layouts.** This system covers colour, type and spacing. Moving elements, changing navigation or reworking a page is a separate conversation.
+- **Don't restructure layouts beyond the guide.** The style guide's navigation grammar and narrow-screen rules say how navigation and a narrowing page behave, and a product follows them when its owner schedules the work. Moving other elements, changing navigation beyond those rules, or reworking a page is a separate conversation.
 
 ## Changing the system
 

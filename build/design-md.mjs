@@ -161,6 +161,7 @@ function prose(root, tokens) {
     '## Layout',
     body(guide, 'Spacing'),
     sg('Navigation grammar', 2),
+    sg('Narrow screens', 2),
     '## Elevation & Depth',
     body(guide, 'Elevation and focus'),
     shadows(tokens),

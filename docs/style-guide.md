@@ -8,7 +8,7 @@ The values are a faithful implementation of the Sidero brand visual guide, as fi
 
 ## What this covers and what it does not
 
-It covers tokens (colour, spacing, type, radius, elevation), the rules for choosing among them, and the lint that enforces them. It also covers navigation grammar, because that is where the products have drifted furthest apart, and [interface copy](#interface-copy), because words drift the same way and no lint sees them.
+It covers tokens (colour, spacing, type, radius, elevation), the rules for choosing among them, and the lint that enforces them. It also covers navigation grammar, because that is where the products have drifted furthest apart, along with [how a page gives way on narrow screens](#narrow-screens), and [interface copy](#interface-copy), because words drift the same way and no lint sees them.
 
 It does not cover components. The consumers span Vue with Tailwind and React with Bootstrap, and a shared component library would mean rewriting one of them. Consistency at the component level comes from the anatomy notes here, implemented natively in each product.
 
@@ -351,11 +351,33 @@ When a noun appears in both navs, it is the same noun at two scopes: the rail it
 
 **One global home per noun.** If Backups is reachable from two different rail sections, one of them is wrong.
 
-**Tab budget: ten.** Past ten, group them. Fifteen ungrouped tabs is a second navigation system with no hierarchy, and it wraps to two rows at 1024px. Group by concern (Protection holding snapshots and backups, Observability holding metrics and alerts and events and logs) or move to a two-level detail layout.
+**Tab budget: ten.** Past ten, group them. Fifteen ungrouped tabs is a second navigation system with no hierarchy, and at 1024px most of it ends up in the [More menu](#narrow-screens). Group by concern (Protection holding snapshots and backups, Observability holding metrics and alerts and events and logs) or move to a two-level detail layout.
 
 **Names mean one thing.** "Cluster" currently means a cabinet of hosts and a Kubernetes cluster in the same rail. Qualify both rather than neither.
 
 **A wizard's footer holds still.** Back sits at the left edge and the forward button at the right, each in its own slot, so neither moves when the other appears or changes its label. On narrow screens the stepper can stack above the buttons, but the buttons stay one full-width row with a slot at each end. Between steps the forward button stays where it is and is disabled while the next step loads. When the last page is the result, such as a schematic and its downloads, the right slot is empty and focus moves to the page heading. When the reader still has something to do there, the slot holds that action, named by [its verb](#actions).
+
+## Narrow screens
+
+As a page narrows, some things give way and some never do. Nothing an operator uses to tell one object from another is cut off, and nothing scrolls sideways unless it is a grid meant to be read across.
+
+**Measure the room a thing has.** The sidebar and any panel beside the content change how wide a table or a tab row is, so the same window can need the narrow layout on one page and the wide one on the next. Tables and tab rows measure themselves. The detail page header is the exception: it changes at a window width of 40rem (640px), together with the page scroll, so that band never shows half of each layout. Tailwind calls that width `sm`.
+
+**An identifying name wraps.** A cluster, machine or VM name is how an operator tells one object from the next, and the part that differs is usually the end ("worker-03", "guest-os-2"). An ellipsis at the end drops that part. A name that titles a page, or identifies a row in a list of records, wraps onto as many lines as it needs, and the row grows to hold it. It breaks inside a word only when one word is wider than the line, so a hyphenated name breaks at its hyphens first.
+
+**Some places stay one line.** A sidebar item, a closed select, a menu item and a chip may shorten their text. A shortened name keeps its end. A shortened ID keeps its start, which is why a UUID in a breadcrumb can show only its first characters. The full string stays the element's accessible name, and the page it leads to shows it whole.
+
+**Text about a record wraps too.** An error or status message under a row stays whole, selectable and copyable, as [Messages](#messages) asks. A tooltip is not a place to put it, since a keyboard or a phone can't reach one.
+
+**A detail page's header stacks below a 40rem window.** The parent becomes a breadcrumb on its own line, in `meta`, with no separator. The object's name is the title, in `page-title`, and shares its line with one actions menu at the end, since those actions act on what the title names. Where the title is a switcher, as Omni's machine name is, it stays a switcher at the `page-title` size and wraps like any title. An identifier under the title, such as the machine UUID, stays in the header.
+
+**Below that width the page scrolls as one.** Only the top bar stays put. The header and the tabs scroll away with the content, because pinned above it they take a large share of a phone's height. A new tab opens at the top of the page. A [wizard's footer](#navigation-grammar) still stays on screen.
+
+**Tabs that don't fit go into a More menu** at the end of the tab row. The row measures itself at every width, so it never wraps and never scrolls sideways. If the active tab would fall into the menu, it takes the last visible slot, and that slot has to fit it. The menu lists only the tabs not showing, as the same links the tabs are, and its button is named for what it opens ("More tabs"). Grouping and the [tab budget](#navigation-grammar) keep the menu short.
+
+**A segmented control that switches sub-pages becomes a select** when its segments would wrap or scroll. The select is titled with the group's name.
+
+**A list of records stacks** when its columns no longer fit the room it has. Each row becomes an item in one bordered list. The name comes first and wraps, then the status and the other fields, then the actions. Containers and VMs put the status chip on the name's line. A machine row in a cluster's machine list is its own layout, used at every width: the name on its own line, the state in words under it. Stack where each row is one record with a handful of fields. A wide grid meant to be read across, row against row, keeps its columns and scrolls sideways inside its own frame.
 
 ## Interface copy
 

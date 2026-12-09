@@ -745,7 +745,7 @@ Whether the arrows turn depends on the state, not on where the glyph sits: a wor
 | --- | --- |
 | Status chip | The glyph at 12px in the state's `-default`, before the word, with 4px of padding before it and 4px between it and the word. It replaces the 8px dot. |
 | State beside a label | The same glyph at 12px in the state's `-default`, for an inline indicator such as a connection state on a list row. The word beside it stays neutral. |
-| Inline message | A warning or error line in a form or a footer is neutral text led by the state's glyph in `-default`. The colour sits on the glyph, not the sentence: a paragraph of amber or red text is hard to read, and amber text on light is a dull brown at best. |
+| Inline message | A warning or error line in a form or a footer is neutral text led by the state's glyph at 12px in `-default`. The colour sits on the glyph, not the sentence: a paragraph of amber or red text is hard to read, and amber text on light is a dull brown at best. |
 | Status count | The number stays neutral, and the glyph sits on its label ([What colour means](https://github.com/siderolabs/talos-design-system/blob/main/docs/style-guide.md#what-colour-means)). |
 | Callout or banner | The same shapes at the callout's icon size, in `-default`: danger takes the circled cross, warning the triangle, success the circled tick. Info and note callouts take a circled "i", which is not a state. |
 
